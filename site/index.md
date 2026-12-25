@@ -2,7 +2,7 @@
 
 Record a voice take and see your words as you talk. Type what you want to say, press Record and read it. Every take is saved in your folder, with a transcript beside it. OneTake is a free, open-source desktop app for Windows. It needs no account.
 
-[Download for Windows](https://github.com/devin-thomas/onetake/releases/latest/download/OneTake-win-x64.zip): version 2.1.0, Windows 10 or 11, 64-bit, 175.7 MB.
+[Download for Windows](https://github.com/devin-thomas/onetake/releases/latest/download/OneTake-win-x64.zip): version 2.1.0, Windows 10 or 11, 64-bit, 180 MB.
 
 ## What the app does
 
