@@ -1,0 +1,9 @@
+[build]
+jobs = 4
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[env]
+# transcribe.cpp builds through CMake; match the static CRT the rest of the binary uses.
+TRANSCRIBE_CMAKE_ARGS = "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"

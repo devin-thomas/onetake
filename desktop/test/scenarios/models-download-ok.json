@@ -1,0 +1,71 @@
+{
+ "steps": [
+  {
+   "event": {
+    "type": "hello",
+    "schema": "onetake-events",
+    "schema_version": "1.0",
+    "tool": "onetake-cli",
+    "tool_version": "2.1.0"
+   }
+  },
+  {
+   "event": {
+    "type": "stage",
+    "stage": "downloading",
+    "model": "live"
+   }
+  },
+  {
+   "event": {
+    "type": "progress",
+    "model": "live",
+    "bytes": 100,
+    "total": 1500
+   }
+  },
+  {
+   "delay_ms": 30
+  },
+  {
+   "event": {
+    "type": "progress",
+    "model": "final",
+    "bytes": 1500,
+    "total": 1500
+   }
+  },
+  {
+   "event": {
+    "type": "result",
+    "models": [
+     {
+      "role": "live",
+      "file": "live.gguf",
+      "state": "ready",
+      "bytes": 1000,
+      "partial_bytes": 0,
+      "title": "live",
+      "license": "test",
+      "license_url": "https://example.invalid/",
+      "source_url": "https://example.invalid/",
+      "converted_from": "https://example.invalid/"
+     },
+     {
+      "role": "final",
+      "file": "final.gguf",
+      "state": "ready",
+      "bytes": 600,
+      "partial_bytes": 0,
+      "title": "final",
+      "license": "test",
+      "license_url": "https://example.invalid/",
+      "source_url": "https://example.invalid/",
+      "converted_from": "https://example.invalid/"
+     }
+    ]
+   }
+  }
+ ],
+ "exit": 0
+}

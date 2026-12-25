@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneTake | Voice recorder for Windows</title>
+<meta name="description" content="Record voice takes on Windows and see your words as you talk. Every take is saved as a WAV with a transcript. Free and open source.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://onetakeapp.pages.dev/">
+<link rel="alternate" type="text/markdown" href="/index.md">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/demo.js" defer></script>
+<script src="/copy-prompt.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.svg" width="32" height="32" alt="">OneTake</a>
+    <nav aria-label="Main">
+      <a href="/guides">Guides</a>
+      <a class="wide" href="/releases">Releases</a>
+      <a class="wide" href="https://github.com/devin-thomas/onetake">GitHub</a>
+      <a class="nav-download" href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap hero">
+  <h1>Record a voice take and see your words as you talk</h1>
+  <div>
+    <p class="dim">Type what you want to say, press Record and read it. Every take is saved in your folder, with a transcript beside it. OneTake is a desktop app for Windows. It needs no account.</p>
+    <a class="button solid" href="https://github.com/devin-thomas/onetake/releases/latest/download/OneTake-win-x64.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Download for Windows</a>
+    <p class="small dim">Version 2.1.0. Free and open source. For Windows 10 and 11, 64-bit.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <figure class="try" id="try">
+    <figcaption class="small dim">Try it here. Press Record and a sample voice reads the cue out loud. This page doesn’t use your microphone.</figcaption>
+    <div class="try-grid">
+      <div class="recorder" id="recorder" data-state="ready">
+        <div class="sheet">
+          <h2>Cue</h2>
+          <p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>
+          <div class="words">
+            <h2>Words heard</h2>
+            <p id="words">They appear here while the voice reads.</p>
+          </div>
+        </div>
+        <div class="gauge">
+          <span class="clock" id="clock" role="timer" aria-label="Length of the take">0:00.0</span>
+          <span class="meter" aria-hidden="true"><span id="level"></span></span>
+        </div>
+        <div class="actions" id="actions" hidden>
+          <button class="button record" type="button" id="record"><span class="dot" id="record-mark" aria-hidden="true"></span><span id="record-label">Record</span></button>
+          <button class="button" type="button" id="play" hidden>Play it back</button>
+        </div>
+        <noscript><p class="dim">The sample needs JavaScript. The app doesn’t.</p></noscript>
+        <p class="sr-only" id="take-status" role="status"></p>
+      </div>
+      <div class="files" id="files">
+        <h2>OneTake would save these 3 files</h2>
+        <ul>
+          <li><strong><span data-file=".wav">Takes-1225260900-1.wav</span><span id="length"></span></strong>The recording, as a 24-bit WAV</li>
+          <li><strong><span data-file=".txt">Takes-1225260900-1.txt</span></strong>What was said, as text</li>
+          <li><strong><span data-file=".words.json">Takes-1225260900-1.words.json</span></strong>When each word starts and ends, for captions and editing</li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<div class="wrap sections">
+  <section aria-labelledby="does">
+    <h2 class="section-title" id="does">What the app does</h2>
+    <div class="does">
+      <figure>
+        <figcaption class="dim">This is a screenshot of OneTake on Windows.</figcaption>
+        <picture>
+          <source srcset="/shots/recording-light.webp" media="(prefers-color-scheme: light)">
+          <img src="/shots/recording-dark.webp" width="1040" height="1360" loading="lazy" alt="The OneTake window during a take, with the cue at the top, the words heard so far under it, a clock at 0:04.0, a level meter and a Stop button">
+        </picture>
+      </figure>
+      <div class="uses">
+        <div>
+          <h3 class="item-title">Read from a cue</h3>
+          <p class="dim">Type or paste your line and it stays on screen while you record. The words heard appear under it, so a skipped line is easy to spot.</p>
+        </div>
+        <div>
+          <h3 class="item-title">Get a transcript with every take</h3>
+          <p class="dim">After you stop, OneTake listens to the recording again and saves a more accurate text, with the time of each word.</p>
+        </div>
+        <div>
+          <h3 class="item-title">Keep the good takes</h3>
+          <p class="dim">Play a take back, then keep it or move it to the Recycle Bin. OneTake never records over a take you already have.</p>
+        </div>
+        <div>
+          <h3 class="item-title">Record to an exact length</h3>
+          <p class="dim">Set a timer and the file is that long. If you stop early, the rest is silence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="agent" aria-labelledby="agent">
+    <div>
+      <h2 class="section-title" id="agent">Have an AI agent do it</h2>
+      <p class="dim">You don’t need an agent to use OneTake. If you have one that can run programs on your computer, download OneTake, then paste this prompt into the agent.</p>
+      <a class="text-link" href="/guides#agents">Read the agent guide</a>
+    </div>
+    <div class="prompt-card">
+      <ul class="marks" aria-label="Agents this prompt is for">
+        <li><img class="mono" src="/brands/chatgpt-original.svg" width="24" height="24" alt="">ChatGPT</li>
+        <li><img src="/brands/claude-original.svg" width="24" height="24" alt="">Claude</li>
+        <li><img class="mono" src="/brands/grok-bot-original.svg" width="24" height="24" alt="">Grok Bot</li>
+        <li><img src="/brands/muse-color.svg" width="24" height="24" alt="">Muse</li>
+      </ul>
+      <textarea id="prompt" readonly aria-label="Agent starter prompt">Read https://onetakeapp.pages.dev/agent.md, find OneTake on my computer, and use it to record a take for me.</textarea>
+      <button class="button" type="button" id="copy" hidden>Copy agent prompt</button>
+      <p class="small dim" id="copy-status" role="status"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="works">
+    <h2 class="section-title" id="works">What it works with</h2>
+    <dl class="facts">
+      <div><dt>Systems</dt><dd>Windows 10 and 11, 64-bit</dd></div>
+      <div><dt>Graphics</dt><dd>A driver with Vulkan, which current NVIDIA, AMD and Intel drivers include</dd></div>
+      <div><dt>Microphones</dt><dd>Any input Windows lists, in mono or stereo</dd></div>
+      <div><dt>Saves</dt><dd>24-bit WAV at the microphone’s own sample rate, with a text file and a JSON file of word times</dd></div>
+      <div><dt>Transcripts</dt><dd>Two speech models, about 1.4 GB together, that OneTake downloads once if you agree. They run on your computer.</dd></div>
+      <div><dt>Price</dt><dd>Free, with the <a href="https://github.com/devin-thomas/onetake">source code on GitHub</a></dd></div>
+    </dl>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>OneTake is made by Devin Thomas and shared under the MIT license.</p>
+    <nav aria-label="Footer">
+      <a href="/guides">Guides</a>
+      <a href="/releases">Releases</a>
+      <a href="https://github.com/devin-thomas/onetake">Source code</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1386 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* One UI font, latin subset, variable weight and optical size. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2");
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--chrome);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    letter-spacing: var(--text-base--letter-spacing);
+    font-optical-sizing: auto;
+    font-synthesis: none;
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+    cursor: default;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  .selectable {
+    user-select: text;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--fg) 24%, transparent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--stroke-3) transparent;
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* After a pointer action, focus that a screen moves by itself draws no ring; a key brings it back. */
+  :root[data-modality="pointer"] :focus-visible:not(input, textarea) {
+    outline-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* ---- window ---------------------------------------------------------- */
+
+  .app {
+    container: app / inline-size;
+    display: grid;
+    grid-template-rows: var(--titlebar) minmax(0, 1fr) var(--statusbar);
+    height: 100dvh;
+    overflow: clip;
+  }
+
+  /* The system's window buttons may be on either side (left on macOS, right on
+     Windows, wherever the desktop's layout puts them on Linux). Where the shell
+     reports the title bar area, the bar keeps inside it; otherwise it leaves the
+     usual space on the right, or the traffic-light inset on macOS. */
+  .titlebar {
+    --area-x: env(titlebar-area-x, 0px);
+    --area-w: env(titlebar-area-width, calc(100vw - var(--caption-reserve)));
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: calc(var(--area-x) + 12px);
+    padding-right: calc(100vw - var(--area-x) - var(--area-w) + 8px);
+    color: var(--fg-2);
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  :root[data-platform="macos"] .titlebar {
+    --area-w: env(titlebar-area-width, 100vw);
+    padding-left: max(calc(var(--mac-inset) + 4px), calc(var(--area-x) + 12px));
+  }
+
+  @media (display-mode: fullscreen) {
+    :root[data-platform="macos"] .titlebar {
+      padding-left: calc(var(--area-x) + 12px);
+    }
+  }
+
+  /* Keeps the window's top resize edge reachable on Windows and Linux. */
+  :root:not([data-platform="macos"]) .titlebar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  .titlebar :is(button, a, input) {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  .titlebar > * {
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  :root[data-window="inactive"] .titlebar > * {
+    opacity: 0.45;
+  }
+
+  /* ---- status bar: one line, one height in every state -------------------- */
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: var(--statusbar);
+    padding: 0 var(--gutter);
+    border-top: var(--hairline) solid var(--stroke-1);
+    background: var(--chrome);
+  }
+
+  /* ---- title bar status ------------------------------------------------ */
+
+  .titlebar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--fg-3);
+  }
+
+  .live-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+  }
+
+  /* ---- footer --------------------------------------------------------- */
+
+  .footer-folder {
+    flex: 0 1 auto;
+    max-width: 40%;
+    min-width: 0;
+  }
+
+  .footer-mic {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--fg-2);
+  }
+
+  .footer-mic-warning {
+    color: var(--danger);
+  }
+
+  .footer-mic[data-warning] {
+    color: var(--fg);
+  }
+
+  .footer-folder-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--control-sm);
+    padding: 0 8px;
+    color: var(--fg-3);
+  }
+
+  /* Stereo is said in words, beside the microphone, for as long as it is chosen. */
+  .mode-tag {
+    flex: none;
+    padding: 0 6px;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font-size: var(--text-small);
+    line-height: 18px;
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* ---- the work area: the cue above, the take's area below --------------- */
+
+  .workspace {
+    display: grid;
+    min-height: 0;
+    padding: 0 var(--gutter) var(--gutter);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gutter);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .cue-box {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-height: 56px;
+    border: var(--hairline) solid var(--stroke-2);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  /* The cue's part of its box. Alone it fills the box; beside a transcript it takes the room its
+     text needs (one line at least, half the box at most) or the share the person dragged it to. */
+  .cue-part {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: inherit;
+  }
+
+  .cue-box[data-split] {
+    flex-direction: column;
+  }
+
+  .cue-box[data-split] .cue-part {
+    flex: 0 1 auto;
+    min-height: calc(var(--text-cue--line-height) + 28px);
+    max-height: 50%;
+  }
+
+  .cue-box[data-split] .cue {
+    field-sizing: content;
+  }
+
+  /* With no cue, the words have the whole box. The empty cue keeps its place at no height, so
+     focus and anything typed stay in it, and it opens again as soon as it holds text. */
+  .cue-box[data-no-cue] .cue-part {
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+
+  /* The line between the cue and the words: a hairline, with a taller strip to grab. */
+  .split-line {
+    position: relative;
+    flex: none;
+    height: var(--hairline);
+    margin: 0 16px;
+    background: var(--stroke-2);
+    cursor: row-resize;
+    outline: none;
+    touch-action: none;
+  }
+
+  .split-line::before {
+    content: "";
+    position: absolute;
+    inset: -6px -16px;
+  }
+
+  .split-line:hover,
+  .split-line:active,
+  .split-line:focus-visible {
+    background: var(--stroke-3);
+  }
+
+  .split-line:focus-visible {
+    box-shadow: 0 0 0 1px var(--focus);
+  }
+
+  /* Words as they are heard, below the cue, in the space the cue leaves. The newest line stays in
+     view; older lines scroll up and stay there to read. */
+  .transcript {
+    flex: 1 1 0;
+    min-height: calc(2 * var(--text-subhead--line-height) + 24px);
+    padding: 12px 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--fg);
+    font-size: var(--text-subhead);
+    line-height: var(--text-subhead--line-height);
+    letter-spacing: var(--text-subhead--letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  .transcript:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+    border-radius: var(--radius-md);
+  }
+
+  /* Lines scrolled up out of view fade at the top edge rather than being cut. */
+  .transcript.scroll-above {
+    mask-image: linear-gradient(to bottom, transparent 6px, #000 40px);
+  }
+
+  .transcript-tentative {
+    color: var(--fg-3);
+  }
+
+  /* The cue holds focus most of the time, so its mark is quiet: a ring in a soft tone. */
+  .cue-box:has(.cue:focus-visible) {
+    outline: var(--focus-width) solid var(--stroke-3);
+    outline-offset: -1px;
+  }
+
+  /* Equal padding above and below; a long cue fades at its lower edge and shows a thin scrollbar. */
+  .cue {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 14px 16px;
+    resize: none;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--fg);
+    font-size: var(--text-cue);
+    line-height: var(--text-cue--line-height);
+    letter-spacing: var(--text-cue--letter-spacing);
+    outline: none;
+  }
+
+  .cue::placeholder {
+    color: var(--fg-2);
+  }
+
+  /* When a take cannot start now, the placeholder stays, in the quiet tertiary colour. */
+  .cue[data-quiet]::placeholder {
+    color: var(--fg-3);
+  }
+
+  .actions {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+    min-height: var(--actions);
+  }
+
+  .actions-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    color: var(--fg);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Two buttons share the row evenly; when their labels cannot both fit on one line, they stack,
+     each the full width. A label never wraps inside its button. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .action-row > .btn {
+    flex: 1 1 0;
+    min-width: max-content;
+  }
+
+  .btn.btn-xl {
+    height: var(--control-xl);
+    padding: 0 16px;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-reading);
+  }
+
+  .btn.btn-record {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: var(--text-subhead);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Stop belongs to recording: the same red, tinted, with a square, never a grey slab. */
+  .btn.btn-stop {
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--fg);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .btn.btn-stop:disabled {
+    border-color: var(--stroke-2);
+    background: transparent;
+    color: var(--fg-4);
+  }
+
+  .btn-stop:not(:disabled) .stop-glyph {
+    color: var(--accent);
+  }
+
+  /* In the light theme a red tint reads as pink: Stop is a neutral fill there, with the red square. */
+  :root[data-theme="light"] .btn.btn-stop:not(:disabled) {
+    background: var(--fill-2);
+  }
+
+  .btn-record:disabled {
+    background: var(--fill-3);
+    color: var(--fg-4);
+  }
+
+  .record-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  .problem {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .problem-icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--danger);
+  }
+
+  .wait,
+  .take-line,
+  .saved-line,
+  .facts-line,
+  .folder-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .wait {
+    color: var(--fg-2);
+  }
+
+  .wait-centred {
+    justify-content: center;
+  }
+
+  /* A line with a file name wraps before the name is cut to nothing, and never overlaps. */
+  .take-line > .filename,
+  .saved-line > .filename {
+    flex: 0 1 auto;
+  }
+
+  .facts-line {
+    flex-wrap: wrap;
+    color: var(--fg-3);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .folder-line {
+    color: var(--fg-2);
+  }
+
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px 6px 12px;
+    border: var(--hairline) solid var(--stroke-2);
+    border-radius: var(--radius-md);
+    color: var(--fg-2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .notice-text {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .clipped-tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    color: var(--danger);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* A name keeps its start and its end; only the middle is cut. */
+  .filename {
+    display: inline-block;
+    min-width: 4ch;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filename[tabindex]:focus-visible {
+    outline-offset: 1px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* A small outlined button under the row, on the same left edge as the buttons above. */
+  .tertiary-row {
+    display: flex;
+  }
+
+
+  .tooltip-wide {
+    max-width: min(420px, calc(100vw - 24px));
+    overflow-wrap: anywhere;
+  }
+
+  /* A borderless field is marked on its container's edge while it has focus (the palette's query). */
+  .focus-mark:focus-within {
+    background: var(--fill-1);
+    outline: var(--focus-width) solid transparent;
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+
+  /* Its text steps to the strongest tone with the tint, so focus and hover raise its contrast. */
+  .focus-mark:focus-within .bare {
+    color: var(--fg-strong);
+  }
+
+  /* A text field drawn by its container: the palette's query. */
+  .bare {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    color: var(--fg);
+    outline: none;
+  }
+
+  /* ---- a short window (200% zoom, a small display) ------------------------ */
+  /* The buttons stay in view and the cue keeps a few lines; what the take area has to say
+     scrolls in its own place instead of pushing the buttons out of the window. */
+  @media (max-height: 480px) {
+    .cue {
+      min-height: 40px;
+      padding: 8px 12px;
+    }
+
+    .actions {
+      flex: 0 1 auto;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .actions-info {
+      flex: 1 1 auto;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .action-row {
+      flex: none;
+    }
+
+    .btn.btn-xl {
+      height: var(--control-lg);
+    }
+  }
+
+  /* ---- the timer ------------------------------------------------------- */
+
+  .timer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .timer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .timer-row[data-on="false"] .field-seconds,
+  .timer-row[data-on="false"] .timer-unit {
+    visibility: hidden;
+  }
+
+  .switch {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: var(--control-sm);
+    padding: 0 6px 0 2px;
+    border-radius: var(--radius-md);
+    color: var(--fg);
+  }
+
+  .switch-track {
+    position: relative;
+    width: 30px;
+    height: 18px;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-full);
+    background: var(--fill-3);
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: var(--radius-full);
+    background: var(--fg-2);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out);
+  }
+
+  .switch[aria-checked="true"] .switch-track {
+    background: var(--fg);
+  }
+
+  .switch[aria-checked="true"] .switch-thumb {
+    background: var(--surface);
+    transform: translateX(12px);
+  }
+
+  .switch:disabled {
+    color: var(--fg-4);
+  }
+
+  .field {
+    height: var(--control-sm);
+    min-width: 0;
+    padding: 0 8px;
+    border: var(--hairline) solid var(--stroke-2);
+    border-radius: var(--radius-md);
+    background: var(--fill-1);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+
+  .field::placeholder {
+    color: var(--fg-4);
+  }
+
+  .field:disabled {
+    color: var(--fg-4);
+    background: transparent;
+  }
+
+  .field-seconds {
+    width: 8ch;
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .field-error,
+  .setting-error {
+    color: var(--danger);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* ---- live numbers: tabular numerals in boxes of fixed width ------------ */
+
+  .take-clock {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .take-clock .clipped-tag {
+    margin-left: auto;
+    align-self: center;
+  }
+
+  .clock {
+    display: inline-block;
+    width: 7ch;
+    font-size: var(--text-clock);
+    line-height: var(--text-clock--line-height);
+    letter-spacing: var(--text-clock--letter-spacing);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-suffix {
+    font-size: var(--text-reading);
+  }
+
+  .count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .count-label {
+    color: var(--fg-2);
+    font-size: var(--text-reading);
+    line-height: var(--text-reading--line-height);
+  }
+
+  .count-number {
+    display: inline-block;
+    width: 2ch;
+    text-align: center;
+    font-size: var(--text-count);
+    line-height: var(--text-count--line-height);
+    letter-spacing: var(--text-count--letter-spacing);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .position {
+    display: inline-block;
+    min-width: 15ch;
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .play-progress {
+    position: relative;
+    height: 3px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--fill-3);
+  }
+
+  .play-progress > span {
+    position: absolute;
+    inset: 0;
+    background: var(--fg-2);
+    transform-origin: left center;
+  }
+
+  /* The speech models' download. In the take area's notice the bar takes the whole width, under
+     the sentence. */
+  .models-bar {
+    position: relative;
+    height: 3px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--fill-3);
+  }
+
+  .models-bar > span {
+    position: absolute;
+    inset: 0;
+    background: var(--fg-2);
+    transform-origin: left center;
+  }
+
+  .notice > .models-bar {
+    flex: 1 0 100%;
+    margin: 2px 8px 2px 0;
+  }
+
+  .models-count {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .play-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  /* The level: no transition and no animation, so the bar never trails the sound. */
+  .meter {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    background: var(--fill-2);
+    mask-image: repeating-linear-gradient(to right, #000 0 5px, transparent 5px 7px);
+  }
+
+  .meter-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--fg-2);
+    transform-origin: left center;
+  }
+
+  .meter-fill[data-hot] {
+    background: var(--accent);
+  }
+
+  .meter-peak {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--fg);
+  }
+
+  .meter-peak[data-hot] {
+    background: var(--accent);
+  }
+
+  /* ---- the settings sheet ----------------------------------------------- */
+
+  .sheet {
+    position: fixed;
+    z-index: var(--z-modal);
+    top: calc(var(--titlebar) + 4px);
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--sheet), calc(100vw - 16px));
+    background: var(--raised);
+    background-clip: padding-box;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elev-sheet);
+    overflow: clip;
+    outline: none;
+    transition:
+      transform var(--dur-slow) var(--ease-snap),
+      opacity var(--dur-moderate) var(--ease-out);
+  }
+
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  .sheet[data-ending-style] {
+    transition-duration: var(--dur-moderate);
+  }
+
+  .sheet-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px 8px 20px;
+  }
+
+  .sheet-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 4px 20px 48px;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 460px) {
+    .sheet {
+      left: 8px;
+      width: auto;
+    }
+  }
+
+  .sheet-alert {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 20px 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-md);
+    color: var(--fg);
+  }
+
+  .setting {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .setting-label {
+    color: var(--fg-2);
+  }
+
+  .setting-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .setting-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .setting-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    border: var(--hairline) solid var(--stroke-2);
+    border-radius: var(--radius-lg);
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--control-md);
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    text-align: left;
+    color: var(--fg);
+  }
+
+  .choice-check {
+    flex: none;
+    visibility: hidden;
+  }
+
+  .choice[aria-checked="true"] .choice-check {
+    visibility: visible;
+  }
+
+  .choice[aria-checked="true"] {
+    background: var(--fill-2);
+  }
+
+  .choice:disabled {
+    color: var(--fg-4);
+  }
+
+  .choice:focus-visible,
+  .segment:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .segments {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 2px;
+    padding: 2px;
+    border: var(--hairline) solid var(--stroke-2);
+    border-radius: var(--radius-md);
+  }
+
+  .segment {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    color: var(--fg-2);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .segment[aria-checked="true"] {
+    background: var(--fill-4);
+    color: var(--fg);
+  }
+
+  .segment:disabled {
+    color: var(--fg-4);
+  }
+
+  /* ---- buttons --------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--control-md);
+    padding: 0 12px;
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-md);
+    color: var(--fg);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    transition-property: background-color, color, border-color, transform, opacity;
+    transition-duration: var(--dur-base), var(--dur-base), var(--dur-base), var(--dur-base), var(--dur-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+    transition-duration: 0s, 0s, 0s, var(--dur-fast), 0s;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn:disabled {
+    color: var(--fg-4);
+  }
+
+  .btn-sm {
+    height: var(--control-sm);
+    padding: 0 8px;
+  }
+
+  .btn-lg {
+    height: var(--control-lg);
+    padding: 0 16px;
+  }
+
+  .btn-icon {
+    width: var(--control-sm);
+    height: var(--control-sm);
+    padding: 0;
+    color: var(--fg-3);
+  }
+
+  /* One filled style for the step to take, one outlined style for the others, the same in both
+     themes: the filled one always outweighs the outlined one. */
+  .btn-primary {
+    background: var(--fg);
+    color: var(--surface);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Semibold only from 14 px: a filled button under the large size is medium; its fill carries it. */
+  .btn-primary:not(.btn-xl) {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .btn-primary:disabled {
+    background: var(--fill-3);
+    color: var(--fg-4);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--stroke-3);
+    color: var(--fg);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .btn-ghost {
+    color: var(--fg-2);
+  }
+
+  /* Hover appears at once and leaves over the base duration. */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) {
+      transition-duration: 0s, 0s, 0s, var(--dur-base), 0s;
+    }
+
+    /* Hover raises contrast: the fill steps further from the surface, never toward it. */
+    .btn-primary:hover:not(:disabled) {
+      background: var(--fg-strong);
+    }
+
+    /* A control whose text is already the foreground brightens it on hover over a light tint;
+       a tint as strong as the quieter controls' would lower its contrast. */
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--fill-1);
+      color: var(--fg-strong);
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      color: var(--fg-strong);
+    }
+
+    :root[data-theme="light"] .btn.btn-stop:hover:not(:disabled) {
+      background: var(--fill-3);
+      color: var(--fg-strong);
+    }
+
+    .btn-ghost:hover:not(:disabled),
+    .btn-icon:hover:not(:disabled) {
+      background: var(--fill-2);
+      color: var(--fg);
+    }
+
+    .field:hover:not(:focus, :disabled) {
+      background: var(--fill-2);
+      color: var(--fg-strong);
+      transition-duration: 0s;
+    }
+
+    /* The cue's box darkens its edge under the pointer; its resting edge never changes. */
+    .cue-box:has(.cue:hover:not(:focus)) {
+      border-color: var(--stroke-3);
+    }
+
+    .switch:hover:not(:disabled),
+    .choice:hover:not(:disabled, [aria-checked="true"]) {
+      background: var(--fill-1);
+      color: var(--fg-strong);
+    }
+
+    .segment:hover:not(:disabled, [aria-checked="true"]) {
+      background: var(--fill-2);
+      color: var(--fg);
+    }
+
+    /* A chosen row or segment answers the pointer too: its text steps to the strongest tone. */
+    .choice[aria-checked="true"]:hover:not(:disabled),
+    .segment[aria-checked="true"]:hover:not(:disabled) {
+      color: var(--fg-strong);
+    }
+
+    .focus-mark:hover:not(:focus-within) {
+      background: var(--fill-1);
+    }
+
+    .focus-mark:hover .bare {
+      color: var(--fg-strong);
+    }
+
+    /* White on red: hover deepens the red, which raises the contrast in both themes. */
+    .btn-record:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 88%, var(--shadow));
+    }
+  }
+
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-sm);
+    color: var(--fg-3);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Inside a button the shortcut is a quiet suffix, not a second control. */
+  .btn .kbd {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    color: var(--fg-3);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .btn .kbd + .kbd {
+    margin-left: 3px;
+  }
+
+  .btn-primary .kbd {
+    color: color-mix(in srgb, var(--surface) 72%, transparent);
+  }
+
+  .btn:disabled .kbd {
+    color: var(--fg-4);
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: var(--control-md);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    outline: none;
+  }
+
+  /* List navigation never animates. */
+  .option[data-active="true"],
+  .option[data-highlighted] {
+    background: var(--fill-2);
+  }
+
+  .tooltip {
+    padding: 4px 8px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--fg) 92%, var(--surface));
+    color: var(--surface);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    box-shadow: var(--elev-low);
+    transform-origin: var(--transform-origin);
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .tooltip-key {
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    color: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+
+  /* A scroll area fades its lower edge while more content is below it. */
+  .scroll-cue {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  }
+
+  /* The settings and a long cue draw their own scrollbar (controls.tsx, ScrollThumb), so it shows
+     on every system and in every picture; the system's is hidden there so there are never two. */
+  .sheet-body,
+  .cue {
+    scrollbar-width: none;
+  }
+
+  .scroll-thumb {
+    position: absolute;
+    z-index: 1;
+    width: 6px;
+    border-radius: var(--radius-full);
+    background: var(--fg-4);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .scroll-thumb:hover {
+      background: var(--fg-3);
+    }
+  }
+
+  .tooltip[data-starting-style],
+  .tooltip[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .tooltip[data-ending-style] {
+    transition-duration: var(--dur-instant);
+  }
+
+  .tooltip[data-instant] {
+    transition-duration: 0s;
+  }
+
+  /* ---- overlays -------------------------------------------------------- */
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: var(--scrim);
+  }
+
+  .palette {
+    position: fixed;
+    z-index: var(--z-modal);
+    top: min(96px, 12vh);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(432px, calc(100dvh - 120px));
+    background: var(--raised);
+    background-clip: padding-box;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elev-sheet);
+    overflow: clip;
+    outline: none;
+  }
+
+  .dialog-scrim {
+    transition: opacity var(--dur-moderate) var(--ease-out);
+  }
+
+  .dialog-scrim[data-starting-style],
+  .dialog-scrim[data-ending-style] {
+    opacity: 0;
+  }
+
+  .dialog {
+    position: fixed;
+    z-index: var(--z-modal);
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(420px, calc(100vw - 32px));
+    padding: 20px;
+    background: var(--raised);
+    background-clip: padding-box;
+    border: var(--hairline) solid var(--stroke-3);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elev-sheet);
+    outline: none;
+    transition:
+      transform var(--dur-moderate) var(--ease-out),
+      opacity var(--dur-moderate) var(--ease-out);
+  }
+
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog[data-ending-style],
+  .dialog-scrim[data-ending-style] {
+    transition-duration: var(--dur-base);
+  }
+
+}
+
+/* Actions started from the keyboard do not animate. The two wait indicators
+   keep their 150 ms show-delay, which is a timing rule and not motion. */
+:root[data-modality="keyboard"] *:not(.skeleton, .spinner),
+:root[data-modality="keyboard"] *::before,
+:root[data-modality="keyboard"] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, background-color, color, border-color, visibility !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .sheet,
+  .sheet[data-starting-style],
+  .sheet[data-ending-style],
+  .dialog,
+  .tooltip,
+  .switch-thumb {
+    transform: none !important;
+  }
+
+  /* The switch still says where it stands without moving: the thumb sits at its end. */
+  .switch[aria-checked="true"] .switch-thumb {
+    left: auto;
+    right: 2px;
+  }
+}

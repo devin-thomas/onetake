@@ -1,0 +1,37 @@
+{
+ "steps": [
+  {
+   "event": {
+    "type": "hello",
+    "schema": "onetake-events",
+    "schema_version": "1.0",
+    "tool": "onetake-cli",
+    "tool_version": "2.1.0"
+   }
+  },
+  {
+   "event": {
+    "type": "stage",
+    "stage": "downloading",
+    "model": "live"
+   }
+  },
+  {
+   "event": {
+    "type": "progress",
+    "model": "live",
+    "bytes": 100,
+    "total": 1500
+   }
+  },
+  {
+   "event": {
+    "type": "error",
+    "code": "DOWNLOAD_FAILED",
+    "message": "HTTP 503",
+    "details": {}
+   }
+  }
+ ],
+ "exit": 1
+}

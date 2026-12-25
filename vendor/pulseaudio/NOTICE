@@ -1,0 +1,22 @@
+This distribution includes pulseaudio-rs 0.3.2 by Colin Marc:
+https://github.com/colinmarc/pulseaudio-rs
+
+The upstream MIT license is included in LICENSE.md in this directory.
+
+Modified for OneTake on 2026-10-22:
+- src/client.rs sends the required 256-byte anonymous cookie field when no
+  cookie was configured. Explicitly supplied cookie bytes remain unchanged.
+- A Unix socket protocol regression test checks absent and explicit cookies.
+- src/client.rs bounds native connection and authentication with an absolute
+  five-second deadline and exposes per-request deadline selection.
+- src/client/reactor.rs bounds control replies and first capture data, closes
+  stalled connections, wakes all waiting operations, and closes an idle reactor
+  when its final client/stream owner is dropped. Idle audio has no time limit.
+- src/client/record_stream.rs bounds the first-data wait; playback_stream.rs
+  preserves timeout diagnostics when transport loss interrupts EOF waiting.
+- Fake Unix server tests cover stalled/trickled authentication, a full listener
+  backlog, control reply/ack and stream creation stalls, first-data timeout,
+  healthy idle operation, and final-owner transport cleanup.
+
+No authentication cookie or other private credential is distributed here.
+Other source retains its upstream behavior.

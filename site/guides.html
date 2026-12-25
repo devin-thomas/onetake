@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneTake guides</title>
+<meta name="description" content="How to record, review and transcribe takes with OneTake, its shortcuts, its command line and agents.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://onetakeapp.pages.dev/guides">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.svg" width="32" height="32" alt="">OneTake</a>
+    <nav aria-label="Main">
+      <a href="/guides" aria-current="page">Guides</a>
+      <a class="wide" href="/releases">Releases</a>
+      <a class="wide" href="https://github.com/devin-thomas/onetake">GitHub</a>
+      <a class="nav-download" href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap page">
+  <h1 class="page-title">OneTake guides</h1>
+  <div class="guide-layout">
+    <nav class="guide-nav small" aria-label="Guides on this page">
+      <ul>
+        <li><a href="#start">Getting started</a></li>
+        <li><a href="#record">Record a take</a></li>
+        <li><a href="#review">Review a take</a></li>
+        <li><a href="#words">Words and transcripts</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="#cli">Command line</a></li>
+        <li><a href="#agents">Agents</a></li>
+        <li><a href="#trouble">If something goes wrong</a></li>
+      </ul>
+    </nav>
+    <div class="guides">
+      <section id="start">
+        <h2 class="sub-title">Getting started</h2>
+        <ol>
+          <li><a href="/download">Download OneTake</a>, unzip it and open OneTake.exe.</li>
+          <li>Confirm the folder for your takes.</li>
+          <li>If you want words and transcripts, let OneTake download its speech models.</li>
+          <li>Check the microphone named at the bottom of the window. To use another, open Settings.</li>
+          <li>Press Record.</li>
+        </ol>
+      </section>
+      <section id="record">
+        <h2 class="sub-title">Record a take</h2>
+        <p>Type or paste what you want to say in the box at the top, or leave it empty. Press Record, and press Stop when you’re done.</p>
+        <p>To record to an exact length, turn on the timer and type the seconds. If you stop early, OneTake fills the rest with silence, so the file still has the length you asked for.</p>
+        <p>To give yourself a moment before the take starts, set a count-in in Settings.</p>
+      </section>
+      <section id="review">
+        <h2 class="sub-title">Review a take</h2>
+        <p>After you stop, press Next to go on or Review to play the take back. While you review, Keep leaves the take in your folder and Move to Recycle Bin removes it.</p>
+        <p>Every take gets a new name, made from the folder’s name, the date and time, and a number. OneTake never replaces a file.</p>
+      </section>
+      <section id="words">
+        <h2 class="sub-title">Words and transcripts</h2>
+        <p>The words you see while recording come from a quick speech model. After you stop, a second model listens to the whole take and saves two files beside it: a .txt with the text and a .words.json with the start and end of each word in milliseconds.</p>
+        <p>Both models run on your graphics card, on your computer. OneTake uses the internet only to download them, from Hugging Face, after you agree.</p>
+      </section>
+      <section id="settings">
+        <h2 class="sub-title">Settings</h2>
+        <p>Open Settings with the button at the bottom right or <kbd>Ctrl</kbd>+<kbd>,</kbd>. You can change the folder, the microphone, mono or stereo, the timer, the count-in and the start of each file’s name.</p>
+        <p>They are kept in this file, which you can also edit by hand:</p>
+        <pre tabindex="0"><code>%APPDATA%\OneTake\config.yaml</code></pre>
+      </section>
+      <section id="shortcuts">
+        <h2 class="sub-title">Keyboard shortcuts</h2>
+        <dl class="facts">
+          <div><dt><kbd>Ctrl</kbd>+<kbd>R</kbd></dt><dd>Record</dd></div>
+          <div><dt><kbd>Ctrl</kbd>+<kbd>.</kbd></dt><dd>Stop</dd></div>
+          <div><dt><kbd>Ctrl</kbd>+<kbd>N</kbd></dt><dd>Next take</dd></div>
+          <div><dt><kbd>Ctrl</kbd>+<kbd>P</kbd></dt><dd>Review the take</dd></div>
+          <div><dt><kbd>Ctrl</kbd>+<kbd>T</kbd></dt><dd>Turn the timer on or off</dd></div>
+          <div><dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Every command</dd></div>
+        </dl>
+      </section>
+      <section id="cli">
+        <h2 class="sub-title">Command line</h2>
+        <p>The recorder also works without the window. In the OneTake folder it is resources\bin\win32-x64\onetake-cli.exe, and it uses the app’s settings.</p>
+        <pre tabindex="0"><code>onetake-cli record                 # Enter stops
+onetake-cli record --seconds 30    # an exact length
+onetake-cli inputs                 # list microphones
+onetake-cli transcribe -- take.wav
+onetake-cli --help</code></pre>
+        <p>You can also start the app with a cue already typed, from a shortcut or the Run box:</p>
+        <pre tabindex="0"><code>OneTake.exe --cue "Read the second paragraph" --seconds 30 --record</code></pre>
+      </section>
+      <section id="agents">
+        <h2 class="sub-title">Agents</h2>
+        <p>An agent that can run programs on your computer can record takes with the command line, or open the window with a cue ready for you to read. Give it the prompt on the <a href="/#agent">home page</a>.</p>
+        <p>The prompt points to <a href="/agent.md">agent.md</a>, which is written for agents. It tells them to ask you which folder and microphone to use, and to tell you before a take starts.</p>
+      </section>
+      <section id="trouble">
+        <h2 class="sub-title">If something goes wrong</h2>
+        <ul>
+          <li>If Windows blocks the microphone, open Windows Settings, Privacy &amp; security, Microphone, and let desktop apps use it.</li>
+          <li>If the microphone you chose is unplugged, OneTake says so and waits. It doesn’t switch to another one by itself.</li>
+          <li>If OneTake or the computer stops during a take, the audio so far is kept, and OneTake repairs the file the next time you open it.</li>
+          <li>For anything else, <a href="https://github.com/devin-thomas/onetake/issues">open an issue on GitHub</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>OneTake is made by Devin Thomas and shared under the MIT license.</p>
+    <nav aria-label="Footer">
+      <a href="/guides">Guides</a>
+      <a href="/releases">Releases</a>
+      <a href="https://github.com/devin-thomas/onetake">Source code</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

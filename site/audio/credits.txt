@@ -1,0 +1,3 @@
+sample-take.mp3 is the opening sentence of Pride and Prejudice by Jane Austen, read by Karen Savage for LibriVox. LibriVox recordings are in the public domain.
+Source: https://archive.org/details/pride_prejudice_krs_librivox, chapter 1, 7.6 seconds, made louder.
+The words and times in demo.js are what OneTake 2.1.0 wrote for this recording: the live words as they arrived, and the transcript it saved.

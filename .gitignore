@@ -1,0 +1,9 @@
+/target/
+/vendor/*/target/
+/vendor/*/Cargo.lock
+/config.yaml
+/config.yaml.*
+*.wav
+*.zip
+*.pdb
+.env*

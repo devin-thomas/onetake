@@ -1,0 +1,145 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VULKAN_VERSION: 1.4.370.0
+  VULKAN_SHA256: 05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          app_version=$(node -p "require('./desktop/package.json').version")
+          test "v$cargo_version" = "$GITHUB_REF_NAME" && test "v$app_version" = "$GITHUB_REF_NAME"
+
+      - name: Check Electron is the newest release of its major
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pinned=$(node -p "require('./desktop/package.json').devDependencies.electron")
+          major=${pinned%%.*}
+          newest=$(npm view "electron@$major" version --json | node -e "
+            const all = [].concat(JSON.parse(require('fs').readFileSync(0, 'utf8')));
+            const parts = (v) => v.split('.').map(Number);
+            all.sort((a, b) => parts(a)[0] - parts(b)[0] || parts(a)[1] - parts(b)[1] || parts(a)[2] - parts(b)[2]);
+            console.log(all.at(-1));")
+          if [ "$pinned" != "$newest" ]; then
+            echo "::error::desktop/package.json pins Electron $pinned; the newest $major release is $newest. Update it before tagging a release."
+            exit 1
+          fi
+
+      - name: Install the Vulkan SDK
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'vulkansdk.exe'
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$env:VULKAN_VERSION/windows/vulkansdk-windows-X64-$env:VULKAN_VERSION.exe" -OutFile $installer
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $env:VULKAN_SHA256) { throw 'The Vulkan SDK installer does not match its checksum.' }
+          $root = Join-Path $env:RUNNER_TEMP "VulkanSDK\$env:VULKAN_VERSION"
+          $run = Start-Process -FilePath $installer -ArgumentList '--root', $root, '--accept-licenses', '--default-answer', '--confirm-command', 'install', 'copy_only=1' -Wait -PassThru -NoNewWindow
+          if ($run.ExitCode -ne 0) { throw "The Vulkan SDK installer exited with $($run.ExitCode)." }
+          if (-not (Test-Path (Join-Path $root 'Lib\vulkan-1.lib'))) { throw 'The Vulkan SDK has no Lib\vulkan-1.lib.' }
+          "VULKAN_SDK=$root" >> $env:GITHUB_ENV
+          (Join-Path $root 'Bin') >> $env:GITHUB_PATH
+
+      - name: Install the Rust toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked --bin onetake-cli
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: desktop/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: Install the app's packages
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile && pnpm electron:install
+
+      - run: pnpm typecheck
+        working-directory: desktop
+      - run: pnpm test
+        working-directory: desktop
+
+      - name: Package the app
+        working-directory: desktop
+        run: |
+          node scripts/stage.ts tool win32-x64 ../target/release/onetake-cli.exe
+          pnpm icon
+          pnpm package:win
+
+      - name: Zip the app
+        shell: pwsh
+        run: |
+          $dist = Join-Path $env:GITHUB_WORKSPACE 'dist'
+          $folder = Join-Path $env:RUNNER_TEMP 'OneTake'
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item -Recurse desktop/out/OneTake-win32-x64 $folder
+          Compress-Archive -Path $folder -DestinationPath (Join-Path $dist 'OneTake-win-x64.zip')
+          $hash = (Get-FileHash (Join-Path $dist 'OneTake-win-x64.zip') -Algorithm SHA256).Hash.ToLower()
+          "$hash  OneTake-win-x64.zip`n" | Set-Content -NoNewline -Encoding ascii (Join-Path $dist 'SHA256SUMS.txt')
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OneTake-win-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: OneTake-win-x64
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" dist/OneTake-win-x64.zip dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "OneTake $version" --notes-file notes.md --verify-tag

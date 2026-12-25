@@ -1,0 +1,6 @@
+# OneTake
+
+> A free Windows app that records one voice take at a time to a 24-bit WAV, shows the words as they are spoken and saves a transcript. It also has a command line, onetake-cli, that records with no window.
+
+- [Agent guide](https://onetakeapp.pages.dev/agent.md): how an agent records a take with the command line or the window.
+- [Home page as Markdown](https://onetakeapp.pages.dev/index.md): what the app does, the download, requirements and first steps.

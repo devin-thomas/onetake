@@ -1,0 +1,32 @@
+{
+  "productName": "OneTake",
+  "exeName": "OneTake",
+  "appId": "pw.dvn.onetake.desktop",
+  "company": "Devin Thomas",
+  "description": "A recorder for one short take at a time",
+  "storagePrefix": "onetake",
+  "titleBarHeight": 36,
+  "window": {
+    "width": 520,
+    "height": 680,
+    "minWidth": 420,
+    "minHeight": 560
+  },
+  "memory": {
+    "budgetMB": 300,
+    "ceilingMB": 680
+  },
+  "tool": {
+    "name": "onetake-cli",
+    "binaries": [
+      "onetake-cli"
+    ]
+  },
+  "linux": {
+    "categories": "AudioVideo;Audio;Recorder;",
+    "mimeTypes": ""
+  },
+  "mac": {
+    "category": "public.app-category.music"
+  }
+}

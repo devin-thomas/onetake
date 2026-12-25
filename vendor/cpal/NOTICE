@@ -1,0 +1,27 @@
+This distribution includes CPAL 0.18.2 from the RustAudio project:
+https://github.com/RustAudio/cpal/tree/v0.18.2
+
+CPAL is licensed under the Apache License, Version 2.0. Its complete license
+is included in LICENSE in this directory.
+
+Modified for OneTake. Each changed file starts with a "Modified for OneTake"
+line. Compared with the cpal 0.18.2 crate on crates.io, four files changed:
+
+- Cargo.toml selects the bundled PulseAudio client (vendor/pulseaudio) with
+  its anonymous-auth protocol correction.
+- src/host/pulseaudio/mod.rs (Linux): uses the PulseAudio client's own
+  control-request deadlines instead of detached timeout threads, reports a
+  timed-out request as an invalidated stream, stops a recording stream from
+  moving to another source or remapping or remixing its channels, and adds
+  tests of stalled enumeration and stream cleanup against fake Unix peers.
+- src/host/wasapi/mod.rs (Windows): reports E_ACCESSDENIED, which Windows
+  returns when its privacy settings refuse a desktop app the microphone, as
+  ErrorKind::PermissionDenied.
+- src/host/wasapi/stream.rs (Windows): tracks the first capture packet after
+  each start explicitly, instead of inferring it from a device position of
+  zero, skips empty buffers before reading their flags, and adds tests.
+
+src/host/pulseaudio/mod.rs and src/host/wasapi/stream.rs also have their
+imports in rustfmt's current order. The crate's repository-only
+files (CI, changelog, contributor guides, Dockerfile, Cargo.toml.orig) are not
+included. All other CPAL source is unchanged.

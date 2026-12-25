@@ -1,0 +1,39 @@
+{
+ "steps": [
+  {
+   "json": {
+    "schema": "onetake-models",
+    "schema_version": "1.0",
+    "supported": true,
+    "folder": "C:\\models",
+    "models": [
+     {
+      "role": "live",
+      "file": "live.gguf",
+      "state": "ready",
+      "bytes": 1000,
+      "partial_bytes": 0,
+      "title": "live",
+      "license": "test",
+      "license_url": "https://example.invalid/",
+      "source_url": "https://example.invalid/",
+      "converted_from": "https://example.invalid/"
+     },
+     {
+      "role": "final",
+      "file": "final.gguf",
+      "state": "ready",
+      "bytes": 600,
+      "partial_bytes": 0,
+      "title": "final",
+      "license": "test",
+      "license_url": "https://example.invalid/",
+      "source_url": "https://example.invalid/",
+      "converted_from": "https://example.invalid/"
+     }
+    ]
+   }
+  }
+ ],
+ "exit": 0
+}

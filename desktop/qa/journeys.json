@@ -1,0 +1,25 @@
+{
+  "note": "The essential journeys, each with the most steps it may take. One step is one run of typing or one key combination. The audit runs each journey by keyboard alone, once with each key family (Ctrl, and Command), and fails when a script is missing, fails, or passes its budget. Raising a budget is a deliberate change, with its reason in the same commit.",
+  "journeys": [
+    { "id": "first-run", "name": "Confirm the suggested folder on first run and be ready to record", "stepBudget": 1 },
+    { "id": "take-untimed", "name": "Type a cue, record, stop, and see the take saved", "stepBudget": 3 },
+    { "id": "take-timed", "name": "Turn the timer on, set 3 seconds, record, and see the take saved when the timer ends", "stepBudget": 4 },
+    { "id": "next-take", "name": "From a saved take, record the next one straight away", "stepBudget": 1 },
+    { "id": "review-keep", "name": "Review a saved take, listen, and keep it", "stepBudget": 2 },
+    { "id": "review-delete", "name": "Review a saved take and move it to the Recycle Bin", "stepBudget": 3 },
+    { "id": "cancel-count-in", "name": "Stop during the count-in and be back at ready with no file", "stepBudget": 2 },
+    { "id": "change-input", "name": "Open Settings, choose another microphone, and close Settings", "stepBudget": 4 },
+    { "id": "pinned-missing", "name": "With the chosen microphone gone, switch to the system default and record", "stepBudget": 2 },
+    { "id": "broken-settings", "name": "With a broken settings file, open it, then reload once it is fixed", "stepBudget": 2 },
+    { "id": "download-models", "name": "Accept the offer of the speech models and see them installed", "stepBudget": 2 },
+    { "id": "models-not-now", "name": "Turn down the offer of the speech models and record as before", "stepBudget": 4 }
+  ],
+  "commandsWithoutShortcut": [
+    { "label": "Move to Recycle Bin", "reason": "Destructive; the spec forbids a shortcut that could trash a take when focus moves." },
+    { "label": "Change folder", "reason": "Opened rarely; lives in Settings." },
+    { "label": "Open settings file", "reason": "Opened rarely, for editing config.yaml by hand." },
+    { "label": "Reload settings", "reason": "Used only after editing the settings file by hand." },
+    { "label": "Download speech models", "reason": "Needed once per install; the take area offers it and Settings has it." },
+    { "label": "About {productName}", "reason": "Opened rarely; not a repeated action." }
+  ]
+}
