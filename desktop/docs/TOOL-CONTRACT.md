@@ -41,7 +41,7 @@ Every path argument is absolute when the app calls. A person may pass relative p
 ## Capabilities
 
 ```json
-{"schema":"onetake-capabilities","schema_version":"1.0","tool":"onetake-cli","tool_version":"2.1.0","events":[1],"features":["record","play","inputs","config","recover","standby","models","live_transcript","transcribe"],"audio":{"host":"WASAPI","available":true}}
+{"schema":"onetake-capabilities","schema_version":"1.0","tool":"onetake-cli","tool_version":"2.1.1","events":[1],"features":["record","play","inputs","config","recover","standby","models","live_transcript","transcribe"],"audio":{"host":"WASAPI","available":true}}
 ```
 
 The adapter accepts schema `onetake-capabilities` with major 1 and `events` containing 1. `audio.available` false (no audio host could be opened) still answers exit 0. Anything else (no answer within 10 s, not JSON, another schema) is a damaged installation. Unknown fields are ignored. The answer is cached by the binary's size and modified time. `standby` means `record --standby` is understood; without it the adapter starts each take with a plain `record`. `models` means `models` and `models download` are understood; without it the shell offers no download. `live_transcript` and `transcribe` mean a file of the model's pinned size is installed; its contents are checked when it loads, not here, so this answer stays quick.

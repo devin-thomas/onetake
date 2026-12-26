@@ -64,8 +64,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@uppercut-labs/electron-child-process-runner':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.0.1
+        version: 1.0.1
       '@uppercut-labs/electron-command-menu':
         specifier: 1.0.0
         version: 1.0.0(electron@45.8.2)
@@ -860,8 +860,8 @@ packages:
     resolution: {integrity: sha512-AqsrzVxLlGbyJeM0kJODm3VxuaaaMdikHueh188K2vi0X7N/5IiuiIvJF7dgFVqIl/Xd0sfbWgxPWIcRQbVwPg==}
     engines: {node: '>=18'}
 
-  '@uppercut-labs/electron-child-process-runner@1.0.0':
-    resolution: {integrity: sha512-6yx773wQjaOyrLHfCZolttsEOwMk8PvXcu3vDnpL7+wGJlqzliNb1r1N6ttN5n6PSn2Vxk98BwWoOyb5zQnlfQ==}
+  '@uppercut-labs/electron-child-process-runner@1.0.1':
+    resolution: {integrity: sha512-qmC5OLfTLov3t6nH+JeBS21Y4CwMRkYTdVTVQkjLpPLsk42TEbds5hsdvKdmU90LCEN9slDFWPi15QugbPxiyQ==}
     engines: {node: '>=18'}
 
   '@uppercut-labs/electron-command-menu@1.0.0':
@@ -2022,7 +2022,7 @@ snapshots:
 
   '@uppercut-labs/electron-bridge-test-double@1.0.0': {}
 
-  '@uppercut-labs/electron-child-process-runner@1.0.0': {}
+  '@uppercut-labs/electron-child-process-runner@1.0.1': {}
 
   '@uppercut-labs/electron-command-menu@1.0.0(electron@45.8.2)':
     optionalDependencies:
